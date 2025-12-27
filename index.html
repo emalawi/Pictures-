@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Image Upload (No PHP)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.container {
+    max-width: 400px;
+    margin: auto;
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+input, button {
+    width: 100%;
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 6px;
+    border: none;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    font-size: 16px;
+}
+
+.gallery img {
+    margin-top: 15px;
+    width: 100%;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Upload Your Picture</h2>
+
+    <input 
+        type="file" 
+        accept="image/*"
+        capture="environment"
+        onchange="saveImage(event)">
+
+    <div class="gallery" id="gallery"></div>
+</div>
+
+<script>
+function saveImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function () {
+        let images = JSON.parse(localStorage.getItem("images")) || [];
+        images.push(reader.result);
+        localStorage.setItem("images", JSON.stringify(images));
+        loadImages();
+    };
+    reader.readAsDataURL(file);
+}
+
+function loadImages() {
+    const gallery = document.getElementById("gallery");
+    gallery.innerHTML = "";
+
+    const images = JSON.parse(localStorage.getItem("images")) || [];
+    images.forEach(img => {
+        const image = document.createElement("img");
+        image.src = img;
+        gallery.appendChild(image);
+    });
+}
+
+loadImages();
+</script>
+
+</body>
+</html>
